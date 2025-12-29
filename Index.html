@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📺 TV Tamino Matangazo</title>
+
+<style>
+body{
+  background:#000;
+  color:#fff;
+  font-family:Arial, sans-serif;
+  text-align:center;
+  margin:0;
+  padding:10px;
+}
+
+#tvBox{
+  max-width:420px;
+  margin:auto;
+  background:#111;
+  border-radius:12px;
+  padding:10px;
+}
+
+video{
+  width:100%;
+  border-radius:10px;
+  background:#000;
+}
+
+button{
+  margin:5px;
+  padding:10px;
+  width:95%;
+  border:none;
+  border-radius:8px;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.add{background:#1abc9c;}
+.meta{background:#f6851b;}
+.binance{background:#f3ba2f;color:#000;}
+.cash{background:#27ae60;}
+
+.power{
+  background:#e74c3c;
+  color:#fff;
+}
+.power.off{
+  background:#555;
+}
+
+.info{
+  margin:8px 0;
+  font-size:15px;
+}
+
+.ads{
+  background:#222;
+  padding:8px;
+  margin-top:8px;
+  border-radius:8px;
+  font-size:13px;
+}
+</style>
+</head>
+
+<body>
+
+<h3>📺 TV Tamino Matangazo</h3>
+
+<div id="tvBox">
+
+  <video id="tv" autoplay muted playsinline></video>
+
+  <div class="info">
+    🪙 Coin: <span id="coins">0</span><br>
+    💵 Makadirio: Tsh <span id="cash">0</span><br>
+    🎞️ Video: <span id="now">1</span>/20
+  </div>
+
+  <button class="add" onclick="addVideo()">➕ Ongeza Tangazo</button>
+  <button class="power" onclick="toggleTV()">⏻ Zima / Washa TV</button>
+  <button class="cash" onclick="mpesa()">💰 Toa Pesa / Coin</button>
+  <button class="meta" onclick="openMetaMask()">🔗 MetaMask</button>
+  <button class="binance" onclick="openBinance()">🔗 Binance</button>
+
+  <div class="ads">
+    📢 Nafasi ya Ads  
+    (Ads zako / Google Ads / Video nyingine)
+  </div>
+
+</div>
+
+<input type="file" id="fileInput" accept="video/*" multiple hidden>
+
+<script>
+const tv = document.getElementById("tv");
+const fileInput = document.getElementById("fileInput");
+const cashEl = document.getElementById("cash");
+const nowEl = document.getElementById("now");
+const powerBtn = document.querySelector(".power");
+
+let coins = localStorage.getItem("taminoCoins")
+  ? parseInt(localStorage.getItem("taminoCoins"))
+  : 0;
+
+document.getElementById("coins").innerText = coins;
+cashEl.innerText = coins * 1000;
+
+let playlist = [
+  "https://www.w3schools.com/html/mov_bbb.mp4",
+  "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+  "https://media.w3.org/2010/05/sintel/trailer.mp4",
+  "https://media.w3.org/2010/05/bunny/trailer.mp4",
+  "https://media.w3.org/2010/05/video/movie_300.mp4"
+];
+
+while(playlist.length < 20){
+  playlist.push(playlist[playlist.length % 5]);
+}
+
+let index = 0;
+let tvOn = true;
+
+function playVideo(i){
+  tv.src = playlist[i];
+  tv.play().catch(()=>{});
+}
+playVideo(index);
+
+tv.onended = () => {
+  coins += 10;
+  localStorage.setItem("taminoCoins", coins);
+  document.getElementById("coins").innerText = coins;
+  cashEl.innerText = coins * 1000;
+
+  index = (index + 1) % playlist.length;
+  nowEl.innerText = index + 1;
+  playVideo(index);
+};
+
+function addVideo(){
+  fileInput.click();
+}
+
+fileInput.onchange = () => {
+  for(let file of fileInput.files){
+    playlist.push(URL.createObjectURL(file));
+  }
+  alert("Video zimeongezwa kwenye TV");
+};
+
+function toggleTV(){
+  if(tvOn){
+    tv.pause();
+    powerBtn.classList.add("off");
+    powerBtn.innerText = "▶️ Washa TV";
+  }else{
+    tv.play();
+    powerBtn.classList.remove("off");
+    powerBtn.innerText = "⏻ Zima TV";
+  }
+  tvOn = !tvOn;
+}
+
+function openMetaMask(){
+  window.location.href = "https://metamask.app.link/";
+}
+
+function openBinance(){
+  window.location.href = "https://www.binance.com/";
+}
+
+function mpesa(){
+  alert(
+    "Coin zako: " + coins +
+    "\nMakadirio: Tsh " + (coins*1000)
+  );
+}
+</script>
+
+</body>
+</html>
